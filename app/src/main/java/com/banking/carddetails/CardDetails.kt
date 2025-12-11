@@ -1,167 +1,268 @@
 package com.banking.carddetails
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Payment
+import androidx.compose.material.icons.outlined.Receipt
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Send
+import androidx.compose.material3.Divider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.foundation.layout.Arrangement
 
 @Composable
 fun CardDetailsScreen(
     onBack: () -> Unit = {},
-    onEdit: () -> Unit = {},
-    onSmartSubs: () -> Unit = {}
+    onOpenSubscriptions: () -> Unit = {},
+    onOpenSubscriptionDetail: () -> Unit = {}
 ) {
-    // Colors chosen to match the look in your screenshot
-    val background = Brush.verticalGradient(listOf(Color(0xFFF9EFE5), Color(0xFFF4F5F7)))
-    val headerTextColor = Color(0xFF6E6E6E)
-    val mainText = Color(0xFF111111)
-    val cardGradient = Brush.horizontalGradient(listOf(Color(0xFFFFB74D), Color(0xFFE86B1B)))
-    val sectionBg = Color(0xFFFFFFFF)
-    val subtle = Color(0xFF9AA3A6)
-    val itemDivider = Color(0xFFF0F0F0)
+    val background = Brush.verticalGradient(
+        listOf(Color(0xFFE6F0F7), Color(0xFFF6F7F9))
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(background)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(20.dp)
     ) {
-        // Top bar row
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.Outlined.ArrowBack,
-                    contentDescription = "Back",
-                    tint = headerTextColor
-                )
-            }
+        TopBar(onBack)
 
-            Spacer(modifier = Modifier.width(6.dp))
+        Spacer(Modifier.height(10.dp))
 
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "Gama universal",
-                    fontSize = 14.sp,
-                    color = headerTextColor
-                )
-                // two balances row
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "42 100.52 MDL",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = mainText
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "| 42 100.52 MDL",
-                        fontSize = 14.sp,
-                        color = headerTextColor
-                    )
-                }
-            }
+        Text("Account gama universal", color = Color(0xFF5B6770), fontSize = 14.sp)
+        Text("15 000.00 MDL", fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
 
-            IconButton(onClick = onEdit) {
-                Icon(
-                    imageVector = Icons.Outlined.Edit,
-                    contentDescription = "Edit",
-                    tint = headerTextColor
-                )
-            }
-        }
+        Spacer(Modifier.height(8.dp))
 
-        Spacer(modifier = Modifier.height(8.dp))
+        CardPreview()
 
-        // Card carousel placeholder (single card)
+        Spacer(Modifier.height(16.dp))
+
+        ActionRow(onOpenSubscriptions, onOpenSubscriptionDetail)
+
+        Spacer(Modifier.height(18.dp))
+
+        InfoSection(onOpenSubscriptions)
+
+        Spacer(Modifier.height(12.dp))
+
+        PaymentsSection(onOpenSubscriptions, onOpenSubscriptionDetail)
+    }
+}
+
+@Composable
+private fun TopBar(onBack: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        BackButton(onBack)
+        Spacer(Modifier.weight(1f))
+        Icon(imageVector = Icons.Outlined.MoreVert, contentDescription = null, tint = Color(0xFF6F757A))
+    }
+}
+
+@Composable
+private fun CardPreview() {
+    val cardGradient = Brush.horizontalGradient(listOf(Color(0xFF15C2C2), Color(0xFF53E3B7)))
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(160.dp),
+        shape = RoundedCornerShape(18.dp),
+        tonalElevation = 4.dp,
+        color = Color.Transparent
+    ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .shadow(elevation = 8.dp, shape = RoundedCornerShape(16.dp))
-                .clip(RoundedCornerShape(16.dp))
                 .background(cardGradient)
-                .padding(16.dp)
+                .padding(18.dp)
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                Text(
-                    text = "universal",
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.White.copy(alpha = 0.22f)
                 ) {
                     Text(
-                        text = "0755",
+                        text = "universal",
                         color = Color.White,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "1111",
+                        color = Color.White,
+                        fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
                         modifier = Modifier.weight(1f)
                     )
-                    // Mastercard mock logo
                     MastercardLogoSmall()
                 }
             }
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(16.dp))
+@Composable
+private fun ActionRow(
+    onOpenSubscriptions: () -> Unit,
+    onOpenSubscriptionDetail: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        RoundAction(icon = Icons.Outlined.Payment, label = "Payments") { onOpenSubscriptionDetail() }
+        RoundAction(icon = Icons.Outlined.Send, label = "Transfer") { onOpenSubscriptions() }
+    }
+}
 
-        // Three action buttons row (centered)
+@Composable
+private fun InfoSection(onOpenSubscriptions: () -> Unit) {
+    Text("Information", fontWeight = FontWeight.SemiBold, color = Color(0xFF5B6770))
+    Spacer(Modifier.height(8.dp))
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = Color.White,
+        tonalElevation = 2.dp
+    ) {
+        Column {
+            InfoItem(Icons.Outlined.Description, "Transaction history")
+            Divider()
+            InfoItem(Icons.Outlined.Receipt, "Account statement")
+            Divider()
+            InfoItem(Icons.Outlined.Info, "Bank details")
+        }
+    }
+}
+
+@Composable
+private fun PaymentsSection(
+    onOpenSubscriptions: () -> Unit,
+    onOpenSubscriptionDetail: () -> Unit
+) {
+    Text("Payments and transfers", fontWeight = FontWeight.SemiBold, color = Color(0xFF5B6770))
+    Spacer(Modifier.height(8.dp))
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = Color.White,
+        tonalElevation = 2.dp
+    ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+                .fillMaxWidth()
+                .clickable { onOpenSubscriptions() }
+                .padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RoundAction(
-                icon = Icons.Outlined.RemoveRedEye,
-                label = "Show details",
-                onClick = {}
-            )
-            RoundAction(
-                icon = Icons.Outlined.StarOutline,
-                label = "Smart subscription",
-                onClick = { onSmartSubs() }
-            )
-            RoundAction(
-                icon = Icons.Outlined.AcUnit,
-                label = "Temporary block",
-                onClick = {}
-            )
+            Icon(Icons.Outlined.AccountBalanceWallet, null, tint = Color(0xFF2E414D))
+            Spacer(Modifier.width(12.dp))
+            Text("Monthly Subscriptions", modifier = Modifier.weight(1f))
+            Icon(Icons.Outlined.ChevronRight, null, tint = Color(0xFFB4BCC1))
         }
+    }
+
+    Spacer(Modifier.height(12.dp))
+
+    Text("Upcoming payments", fontWeight = FontWeight.SemiBold, color = Color(0xFF5B6770))
+    Spacer(Modifier.height(8.dp))
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = Color.White,
+        tonalElevation = 2.dp
+    ) {
+        Column {
+            PaymentItem("Amazon", "Tomorrow", "70.00 MDL") { onOpenSubscriptionDetail() }
+            Divider()
+            PaymentItem("Capcut", "Tomorrow", "100.00 MDL") { onOpenSubscriptionDetail() }
+        }
+    }
+}
+
+@Composable
+private fun InfoItem(icon: ImageVector, title: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = Color(0xFF2E414D))
+        Spacer(Modifier.width(12.dp))
+        Text(title, modifier = Modifier.weight(1f))
+        Icon(Icons.Outlined.ChevronRight, null, tint = Color(0xFFB4BCC1))
+    }
+}
+
+@Composable
+private fun PaymentItem(name: String, subtitle: String, amount: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Surface(
+            modifier = Modifier.size(38.dp),
+            shape = CircleShape,
+            color = Color(0xFFEFF2F4)
+        ) {}
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(name, fontWeight = FontWeight.SemiBold)
+            Text(subtitle, color = Color(0xFF6B7478), fontSize = 12.sp)
+        }
+        Text(amount, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -170,61 +271,25 @@ private fun RoundAction(icon: ImageVector, label: String, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .size(72.dp)
+                .size(64.dp)
                 .clip(CircleShape)
                 .background(Color.White)
-                .border(width = 1.dp, color = Color(0xFFE6E6E6), shape = CircleShape)
+                .border(1.dp, Color(0xFFE0E6EA), CircleShape)
                 .clickable(
                     interactionSource = MutableInteractionSource(),
                     indication = null
                 ) { onClick() },
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = label, tint = Color(0xFF6B777A), modifier = Modifier.size(28.dp))
+            Icon(icon, contentDescription = label, tint = Color(0xFF1EA59C), modifier = Modifier.size(26.dp))
         }
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = label, fontSize = 13.sp)
-    }
-}
-
-@Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(vertical = 8.dp)
-    )
-}
-
-@Composable
-private fun CardListItem(icon: ImageVector, title: String) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(vertical = 6.dp),
-        color = Color.White,
-        shape = RoundedCornerShape(10.dp),
-        tonalElevation = 1.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(icon, contentDescription = null, tint = Color(0xFF6B777A), modifier = Modifier.size(24.dp))
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(text = title, fontSize = 15.sp, modifier = Modifier.weight(1f))
-            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = Color(0xFFC0C7C9))
-        }
+        Text(text = label, fontSize = 13.sp, color = Color(0xFF2E414D))
     }
 }
 
 @Composable
 private fun MastercardLogoSmall() {
-    // simple Mastercard circles at bottom-right of the card
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
@@ -248,7 +313,7 @@ fun Modifier.noRippleClickable(onClick: () -> Unit): Modifier =
 @Preview(showBackground = true)
 @Composable
 private fun PreviewCardDetails() {
-    CardDetailsScreen(onBack = {}, onEdit = {}, onSmartSubs = {})
+    CardDetailsScreen(onBack = {}, onOpenSubscriptions = {}, onOpenSubscriptionDetail = {})
 }
 
 @Composable
