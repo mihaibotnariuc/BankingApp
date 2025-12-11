@@ -48,8 +48,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import com.banking.carddetails.R
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,7 +78,21 @@ fun CardDetailsScreen(
 
         Spacer(Modifier.height(10.dp))
 
-        Text("Account gama universal", color = Color(0xFF5B6770), fontSize = 14.sp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Account gama universal", color = Color(0xFF5B6770), fontSize = 14.sp)
+            Spacer(Modifier.width(8.dp))
+            Image(
+                painter = painterResource(id = R.drawable.edit_wrapper),
+                contentDescription = "Edit",
+                modifier = Modifier
+                    .width(22.dp)
+                    .height(22.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
         Text("15 000.00 MDL", fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
 
         Spacer(Modifier.height(8.dp))
@@ -111,47 +127,14 @@ private fun TopBar(onBack: () -> Unit) {
 
 @Composable
 private fun CardPreview() {
-    val cardGradient = Brush.horizontalGradient(listOf(Color(0xFF15C2C2), Color(0xFF53E3B7)))
-    Surface(
+    Image(
+        painter = painterResource(id = R.drawable.card_wrapper),
+        contentDescription = "Card",
         modifier = Modifier
-            .fillMaxWidth()
-            .height(160.dp),
-        shape = RoundedCornerShape(18.dp),
-        tonalElevation = 4.dp,
-        color = Color.Transparent
-    ) {
-        Box(
-            modifier = Modifier
-                .background(cardGradient)
-                .padding(18.dp)
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color.White.copy(alpha = 0.22f)
-                ) {
-                    Text(
-                        text = "universal",
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-
-                Spacer(Modifier.weight(1f))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "1111",
-                        color = Color.White,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f)
-                    )
-                    MastercardLogoSmall()
-                }
-            }
-        }
-    }
+            .width(111.dp)
+            .height(72.dp),
+        contentScale = ContentScale.FillBounds
+    )
 }
 
 @Composable
@@ -164,8 +147,43 @@ private fun ActionRow(
             .fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        RoundAction(icon = Icons.Outlined.Payment, label = "Payments") { onOpenSubscriptionDetail() }
-        RoundAction(icon = Icons.Outlined.Send, label = "Transfer") { onOpenSubscriptions() }
+        RoundActionWithImage(
+            imageRes = R.drawable.payments_logo,
+            label = "Payments",
+            onClick = { onOpenSubscriptionDetail() }
+        )
+        RoundActionWithImage(
+            imageRes = R.drawable.transfer_logo,
+            label = "Transfer",
+            onClick = { onOpenSubscriptions() }
+        )
+    }
+}
+
+@Composable
+private fun RoundActionWithImage(imageRes: Int, label: String, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .size(80.dp)
+                .clip(CircleShape)
+                .background(Color.White)
+                .border(1.dp, Color(0xFFE0E6EA), CircleShape)
+                .clickable(
+                    interactionSource = MutableInteractionSource(),
+                    indication = null
+                ) { onClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = imageRes),
+                contentDescription = label,
+                modifier = Modifier.size(60.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(text = label, fontSize = 13.sp, color = Color(0xFF2E414D))
     }
 }
 
@@ -173,20 +191,12 @@ private fun ActionRow(
 private fun InfoSection(onOpenSubscriptions: () -> Unit) {
     Text("Information", fontWeight = FontWeight.SemiBold, color = Color(0xFF5B6770))
     Spacer(Modifier.height(8.dp))
-    Surface(
+    Image(
+        painter = painterResource(id = R.drawable.information_section),
+        contentDescription = "Information section",
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = Color.White,
-        tonalElevation = 2.dp
-    ) {
-        Column {
-            InfoItem(Icons.Outlined.Description, "Transaction history")
-            Divider()
-            InfoItem(Icons.Outlined.Receipt, "Account statement")
-            Divider()
-            InfoItem(Icons.Outlined.Info, "Bank details")
-        }
-    }
+        contentScale = ContentScale.FillWidth
+    )
 }
 
 @Composable
@@ -196,25 +206,14 @@ private fun PaymentsSection(
 ) {
     Text("Payments and transfers", fontWeight = FontWeight.SemiBold, color = Color(0xFF5B6770))
     Spacer(Modifier.height(8.dp))
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = Color.White,
-        tonalElevation = 2.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onOpenSubscriptions() }
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.Outlined.AccountBalanceWallet, null, tint = Color(0xFF2E414D))
-            Spacer(Modifier.width(12.dp))
-            Text("Monthly Subscriptions", modifier = Modifier.weight(1f))
-            Icon(Icons.Outlined.ChevronRight, null, tint = Color(0xFFB4BCC1))
-        }
-    }
+    Image(
+        painter = painterResource(id = R.drawable.monthly_subscriptions),
+        contentDescription = "Monthly Subscriptions",
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onOpenSubscriptions() },
+        contentScale = ContentScale.FillWidth
+    )
 
     Spacer(Modifier.height(12.dp))
 
@@ -228,7 +227,6 @@ private fun PaymentsSection(
     ) {
         Column {
             PaymentItem("Amazon", "Tomorrow", "70.00 MDL") { onOpenSubscriptionDetail() }
-            Divider()
             PaymentItem("Capcut", "Tomorrow", "100.00 MDL") { onOpenSubscriptionDetail() }
         }
     }
@@ -258,17 +256,41 @@ private fun PaymentItem(name: String, subtitle: String, amount: String, onClick:
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(
-            modifier = Modifier.size(38.dp),
-            shape = CircleShape,
-            color = Color(0xFFEFF2F4)
-        ) {}
+        val logoResId = getLogoResourceIdForName(name)
+        if (logoResId != null) {
+            Image(
+                painter = painterResource(id = logoResId),
+                contentDescription = "$name logo",
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Surface(
+                modifier = Modifier.size(38.dp),
+                shape = CircleShape,
+                color = Color(0xFFEFF2F4)
+            ) {}
+        }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(name, fontWeight = FontWeight.SemiBold)
             Text(subtitle, color = Color(0xFF6B7478), fontSize = 12.sp)
         }
         Text(amount, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private fun getLogoResourceIdForName(name: String): Int? {
+    return when (name.lowercase()) {
+        "youtube" -> R.drawable.youtube_logo
+        "netflix" -> R.drawable.netflix
+        "spotify" -> R.drawable.spotify
+        "amazon" -> R.drawable.amazon
+        "capcut" -> R.drawable.cupcut
+        "icloud" -> R.drawable.icloud
+        else -> null
     }
 }
 

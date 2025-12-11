@@ -3,6 +3,7 @@ package com.banking.carddetails
 import android.annotation.SuppressLint
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,11 +15,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,10 +37,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.banking.carddetails.R
 
 @Composable
 fun SubscriptionDetailScreen(
@@ -42,109 +51,185 @@ fun SubscriptionDetailScreen(
     onManage: () -> Unit,
     onViewReceipt: () -> Unit
 ) {
-    val background = Brush.verticalGradient(
-        listOf(Color(0xFFE6F0F7), Color(0xFFF6F7F9))
-    )
+    val lightBackground = Color(0xFFE6F0F7)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(background)
-            .padding(20.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
-            }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = "Detalii",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        Text("05.12.2025 • 11:42 • În procesare", color = Color(0xFF6B7478))
-        Text("129.00 MDL", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text("Sold după tranzacție: 9 734.73 MDL", color = Color(0xFF6B7478))
-
-        Spacer(Modifier.height(12.dp))
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            color = Color.White,
-            tonalElevation = 2.dp
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text("Spotify", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(8.dp))
-                DetailRow("Sursa", "gama universal • 5155")
-                DetailRow("Suma", "129.00 MDL")
-                DetailRow("IBAN", "2983478884322")
-                DetailRow("APRC", "8453")
-                Spacer(Modifier.height(10.dp))
-                Text("History", fontWeight = FontWeight.SemiBold, color = Color(0xFF4F5A60))
-                Spacer(Modifier.height(8.dp))
-                HistoryRow("Spotify", "05.11.2025", "129.00 MDL")
-                HistoryRow("Spotify", "05.10.2025", "129.00 MDL")
-                HistoryRow("Spotify", "05.09.2025", "129.00 MDL")
-                Spacer(Modifier.height(12.dp))
-                Button(
-                    onClick = onManage,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE8EFF5), contentColor = Color(0xFF1EA59C))
-                ) {
-                    Text("Manage subscription")
-                }
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        Surface(
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Dark gray header section
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { onViewReceipt() },
-            shape = RoundedCornerShape(14.dp),
-            color = Color.White,
-            tonalElevation = 1.dp
+                .background(Color(0xFF2E2E2E))
+                .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Chitanță", modifier = Modifier.weight(1f))
-                Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = Color(0xFFB4BCC1))
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.Outlined.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = "Details",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                    Spacer(Modifier.weight(1f))
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                Text(
+                    "05.12.2025 • 11:42 | Processing",
+                    color = Color(0xFFB0B0B0),
+                    fontSize = 14.sp
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "129.00 MDL",
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Balance after transaction: 9 734.73 MDL",
+                    color = Color(0xFFB0B0B0),
+                    fontSize = 14.sp
+                )
             }
         }
 
-        Spacer(Modifier.height(8.dp))
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            color = Color.White,
-            tonalElevation = 1.dp
+        // Main content area with white cards
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(lightBackground)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            Row(
+            // Main transaction details card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White,
+                tonalElevation = 2.dp
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    // Spotify logo and name
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.spotify_copy),
+                            contentDescription = "Spotify logo",
+                            modifier = Modifier.size(40.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            "Spotify",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF1DB954)
+                        )
+                    }
+
+                    Spacer(Modifier.height(16.dp))
+
+                    // Transaction details
+                    DetailRow("Source", "gama universal • 4345")
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Amount", color = Color(0xFF6B7478))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "129.00 MDL",
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF2E414D)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Icon(
+                                Icons.Outlined.Info,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = Color(0xFF9E9E9E)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    DetailRow("RRN", "21834728493232")
+                    Spacer(Modifier.height(12.dp))
+                    DetailRow("APPC", "846253")
+                    Spacer(Modifier.height(12.dp))
+                    DetailRow("Additional information", "Chişinău")
+
+                    Spacer(Modifier.height(16.dp))
+
+                    // History section
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "History",
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF4F5A60)
+                        )
+                        Text(
+                            "-387 MDL",
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF4F5A60)
+                        )
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    // History entries
+                    HistoryRowWithLogo("Spotify", "05.11.2025", "129.00 MDL")
+                    HistoryRowWithLogo("Spotify", "05.10.2025", "129.00 MDL")
+                    HistoryRowWithLogo("Spotify", "05.09.2025", "129.00 MDL")
+
+                    Spacer(Modifier.height(16.dp))
+
+                    // Manage subscription button
+                    Image(
+                        painter = painterResource(id = R.drawable.manage_subscription_btn),
+                        contentDescription = "Manage subscription",
+                        modifier = Modifier
+                            .width(223.dp)
+                            .height(48.dp)
+                            .clickable { onManage() },
+                        contentScale = ContentScale.FillBounds
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            // Receipt card
+            Image(
+                painter = painterResource(id = R.drawable.receipt_image),
+                contentDescription = "Receipt",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Suport", modifier = Modifier.weight(1f))
-                Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = Color(0xFFB4BCC1))
-            }
+                    .clickable { onViewReceipt() },
+                contentScale = ContentScale.FillWidth
+            )
+
         }
     }
 }
@@ -153,7 +238,8 @@ fun SubscriptionDetailScreen(
 private fun DetailRow(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(label, color = Color(0xFF6B7478))
         Text(value, fontWeight = FontWeight.SemiBold, color = Color(0xFF2E414D))
@@ -161,17 +247,24 @@ private fun DetailRow(label: String, value: String) {
 }
 
 @Composable
-private fun HistoryRow(title: String, date: String, amount: String) {
+private fun HistoryRowWithLogo(title: String, date: String, amount: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, modifier = Modifier.weight(1f))
+        Image(
+            painter = painterResource(id = R.drawable.spotify_copy),
+            contentDescription = "Spotify logo",
+            modifier = Modifier.size(32.dp),
+            contentScale = ContentScale.Fit
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
         Column(horizontalAlignment = Alignment.End) {
-            Text(date, color = Color(0xFF6B7478))
-            Text(amount, fontWeight = FontWeight.SemiBold)
+            Text(date, color = Color(0xFF6B7478), fontSize = 13.sp)
+            Text(amount, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
         }
     }
 }
